@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media</title>
+    <script src="https://unpkg.com/htmx.org@1.9.2"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 0; }
+        .toolbar { background: #333; color: white; padding: 15px; text-align: center; position: fixed; width: 100%; top: 0; left: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .toolbar a { color: white; margin: 0 15px; text-decoration: none; font-size: 16px; }
+        .container { max-width: 600px; margin: 80px auto 20px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .post { padding: 10px; border-bottom: 1px solid #ddd; }
+        .post:last-child { border-bottom: none; }
+        .post .author { font-weight: bold; }
+        .new-post { margin-bottom: 20px; display: flex; gap: 10px; }
+        .new-post input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .new-post button { padding: 10px 15px; border: none; background: #333; color: white; border-radius: 5px; cursor: pointer; }
+        .new-post button:hover { background: #555; }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <a href="#">Home</a>
+        {% if not request.user.is_anonymous %}
+        <a href="/profile/{{request.user.username}}">Profile</a>
+        {% endif%}
+        <a href="#">Settings</a>
+        {% if request.user.is_anonymous %}
+        <a href="/signup">Signup</a>
+        <a href="/login">Login</a>
+        {%else %}
+        <a href="/logout">Logout</a>
+        {% endif%}
+    </div>
+    <div class="container">
+        <h2>Social Media Feed</h2>
+        <form method="post" class = "new-post">
+            {% csrf_token %}
+            <input type="text" name="content" placeholder="What's on your mind?" required>
+            <button type="submit">Post</button>
+        </form>
+        {% for post in posts%}
+        <div id="feed">
+            <div class = 'container'>
+                <a href="profile/{{post.Creature.username}}"><h4>{{post.Creature.username}}</h4></a>
+                <p>{{post.title}}</p>
+                <h6>{{post.creat_at}}</h6>
+                <p>likes:{{post.like.count}}</p>
+                <a href="/like/{{post.id}}"><button>like</button></a>
+                <button>massage</button>
+                {% if post.Creature == request.user%}
+                <a href = "/delete_post/{{post.id}}"><button>delete</button></a>
+                {% endif %}
+            
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
